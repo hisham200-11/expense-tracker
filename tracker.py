@@ -1,98 +1,129 @@
 # Project: Expense Tracker
-# Lab 5
+# Lab 6
 # Author: Hisham H. Muctar
 # Section: DIT 3-7
-# Installment 5: The Menu Comes Alive
+# Installment 6: every job a function
 
-print("=" * 40)
-print("\t     EXPENSE TRACKER")
-print("\tKnow where your money goes.")
-print("=" * 40 + "\n")
 
-# Setup asked once before the loop, protected with loops and try/except
-name = input("What's your name? ")
+def print_banner():
+    """Print the program title banner."""
+    print("=" * 40)
+    print("\t     EXPENSE TRACKER")
+    print("\tKnow where your money goes.")
+    print("=" * 40 + "\n")
 
-# Protected tax rate input: re-prompts on string/invalid input until a valid number is given
-while True:
-    try:
-        tax_percent = float(input("Tax rate %? "))
-        break
-    except ValueError:
-        print("  Please enter a valid number for tax rate.")
 
-# Protected budget input: re-prompts on string/invalid input until a valid number is given
-while True:
-    try:
-        budget = float(input("Your budget? "))
-        break
-    except ValueError:
-        print("  Please enter a valid number for budget.")
-
-print(f"Welcome, {name}!\n")
-
-subtotal = 0
-count = 0
-
-# Interactive menu loop
-while True:
+def print_menu():
+    """Print the main menu options."""
     print("MAIN MENU")
     print("  [1] Add an expense")
-    print("  [2] View all expenses (coming soon)")
+    print("  [2] View all expenses")
     print("  [3] Show total spent")
     print("  [4] Exit")
 
-    choice = input("Choose 1-4: ")
 
-    if choice == "1":
-        # Protected amount input: re-prompts until a valid number is given
-        while True:
-            try:
-                amount = float(input("Amount? "))
-                break
-            except ValueError:
-                print("  Please enter a valid number for amount.")
+def print_footer(name):
+    """Print the goodbye message and footer."""
+    print(f"Goodbye, {name}!")
+    print("-" * 40)
+    print("Made by: Hisham H. Muctar  |  Installment 6")
+    print("=" * 40)
 
-        subtotal += amount
-        count += 1
 
-        # Size check decision (contained once in the file)
-        if amount > 200:
-            print("  Huge expense - are you sure?")
-        elif amount > 100:
-            print("  Big expense.")
-        elif amount > 50:
-            print("  Moderate expense.")
-        else:
-            print("  Small expense.")
+def calculate_tax(subtotal, tax_percent):
+    """Return the tax amount for a subtotal."""
+    return subtotal * (tax_percent / 100)
 
-    elif choice == "2":
-        print("  Coming soon: the tracker can't remember each item yet.")
 
-    elif choice == "3":
-        tax = subtotal * (tax_percent / 100)
-        total = subtotal + tax
-        over_budget = total > budget
-        left = budget - total
-
-        print(f"  Expenses:     {count}")
-        print(f"  Subtotal:     ${subtotal:.1f}")
-        print(f"  Tax ({tax_percent:.1f}%):  ${tax:.1f}")
-        print(f"  Grand total:  ${total:.1f}")
-
-        if over_budget:
-            print(f"  Over budget by ${total - budget:.1f}!")
-        elif total > (0.90 * budget):
-            print(f"  Careful: only ${left:.1f} left.")
-        else:
-            print(f"  Within budget. ${left:.1f} left.")
-
-    elif choice == "4":
-        print(f"Goodbye, {name}!")
-        print("-" * 40)
-        print("Made by: Hisham H. Muctar  |  Installment 5")
-        print("=" * 40)
-        break
-
+def size_message(amount):
+    """Return a message describing the expense size."""
+    if amount > 200:
+        return "Huge expense - are you sure?"
+    elif amount > 100:
+        return "Big expense."
+    elif amount > 50:
+        return "Moderate expense."
     else:
-        # Handles any choice outside 1-4 (e.g. 7, 99, 'abc')
-        print("  Please choose 1, 2, 3 or 4.")
+        return "Small expense."
+
+
+def add_expense(expenses):
+    """Ask for a new expense and add it to the list."""
+    item = input("Item? ")
+    amount = float(input("Amount? "))
+    category = input("Category? ")
+
+    record = {
+        "item": item,
+        "amount": amount,
+        "category": category
+    }
+    expenses.append(record)
+    print(f"  {size_message(amount)}")
+
+
+def show_expenses(expenses):
+    """Print every saved expense in a numbered list."""
+    if len(expenses) == 0:
+        print("  No expenses yet.")
+        return
+
+    num = 1
+    for exp in expenses:
+        print(f"  {num}. {exp['item']} ({exp['category']}):\t${exp['amount']}")
+        num += 1
+
+
+def show_total(expenses, tax_percent, budget):
+    """Calculate and print the totals and budget status."""
+    count = len(expenses)
+    subtotal = 0
+    for exp in expenses:
+        subtotal += exp["amount"]
+
+    tax = calculate_tax(subtotal, tax_percent)
+    total = subtotal + tax
+    left = budget - total
+
+    print(f"  Expenses:\t{count}")
+    print(f"  Subtotal:\t${subtotal}")
+    print(f"  Tax ({tax_percent}%):\t${tax}")
+    print(f"  Grand total:\t${total}")
+
+    if total > budget:
+        print(f"  Over budget by ${total - budget}!")
+    elif total > (0.90 * budget):
+        print(f"  Careful: only ${left} left.")
+    else:
+        print(f"  Within budget. ${left} left.")
+
+
+def main():
+    """Run the expense tracker program."""
+    print_banner()
+
+    name = input("What's your name? ")
+    tax_percent = float(input("Tax rate %? "))
+    budget = float(input("Your budget? "))
+    print(f"Welcome, {name}!\n")
+
+    expenses = []
+
+    while True:
+        print_menu()
+        choice = input("Choose 1-4: ")
+
+        if choice == "1":
+            add_expense(expenses)
+        elif choice == "2":
+            show_expenses(expenses)
+        elif choice == "3":
+            show_total(expenses, tax_percent, budget)
+        elif choice == "4":
+            print_footer(name)
+            break
+        else:
+            print("  Please choose 1, 2, 3 or 4.")
+
+
+main()
